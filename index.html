@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text Analysis ✿</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg: #fdf6f0;
+  --card: #fff;
+  --pink: #f4a7b9;
+  --pink-light: #fce4ec;
+  --pink-deep: #e88fa5;
+  --lavender: #c9b8e8;
+  --lavender-light: #ede8f8;
+  --mint: #a8d8b9;
+  --mint-light: #e6f5ec;
+  --peach: #ffcba4;
+  --peach-light: #fff0e4;
+  --sky: #a8d4f5;
+  --sky-light: #e4f2ff;
+  --yellow: #fde68a;
+  --yellow-light: #fffde4;
+  --lilac: #d4b8e0;
+  --lilac-light: #f5eeff;
+  --text: #4a3f5c;
+  --text-soft: #8b7fa8;
+  --shadow: rgba(180,160,220,0.15);
+  --border: rgba(201,184,232,0.3);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Quicksand', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  background-image:
+    radial-gradient(circle at 10% 15%, rgba(244,167,185,0.12) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(201,184,232,0.12) 0%, transparent 40%);
+}
+
+/* ── HEADER ── */
+header {
+  text-align: center;
+  padding: 2.5rem 1rem 0.5rem;
+}
+.deco { font-size:1.3rem; letter-spacing:.6rem; opacity:.55; margin-bottom:.4rem; }
+header h1 {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  font-size: clamp(1.6rem,4.5vw,2.4rem);
+  color: var(--text);
+}
+header h1 span {
+  background: linear-gradient(135deg,var(--pink-deep),var(--lavender));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+}
+header p { color:var(--text-soft); font-size:.88rem; margin-top:.35rem; font-weight:500; }
+
+/* ── TAB BAR ── */
+.tab-bar-wrap {
+  overflow-x: auto;
+  padding: 1.2rem 1rem 0;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--lavender) transparent;
+}
+.tab-bar {
+  display: flex;
+  gap: .4rem;
+  width: max-content;
+  padding-bottom: 0;
+  margin: 0 auto;
+}
+.tab-btn {
+  padding: .5rem 1.1rem;
+  border-radius: 50px 50px 0 0;
+  border: 2px solid var(--border);
+  border-bottom: none;
+  background: var(--lavender-light);
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: .82rem;
+  cursor: pointer;
+  color: var(--text-soft);
+  white-space: nowrap;
+  transition: all .18s;
+  position: relative;
+  bottom: -2px;
+}
+.tab-btn:hover:not(.active) { background: white; color: var(--pink-deep); border-color: var(--pink); }
+.tab-btn.active {
+  background: white;
+  color: var(--text);
+  border-color: var(--border);
+  border-bottom-color: white;
+  z-index: 2;
+}
+.tab-btn.schema-tab.active { border-top: 3px solid var(--pink-deep); }
+.tab-btn.card-tab.active   { border-top: 3px solid var(--lavender); }
+
+/* ── CONTENT AREA ── */
+.tab-content-wrap {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 1rem 4rem;
+  position: relative;
+}
+.tab-pane {
+  display: none;
+  background: white;
+  border-radius: 0 20px 20px 20px;
+  box-shadow: 0 6px 30px var(--shadow);
+  border: 2px solid var(--border);
+  animation: fadeUp .3s ease both;
+  overflow: hidden;
+}
+.tab-pane.active { display: block; }
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(10px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── SCHEMA TAB ── */
+.schema-header {
+  background: linear-gradient(135deg, rgba(244,167,185,.18), rgba(201,184,232,.18));
+  padding: 1.6rem 2rem 1.2rem;
+  border-bottom: 2px solid var(--border);
+}
+.schema-header h2 {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  font-size: 1.25rem;
+  color: var(--text);
+  margin-bottom: .25rem;
+}
+.schema-header p { font-size:.85rem; color:var(--text-soft); font-weight:500; }
+
+.schema-body { padding: 1.5rem 2rem; }
+
+.schema-point {
+  margin-bottom: 1.2rem;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+}
+.schema-point-head {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .75rem 1rem;
+  cursor: pointer;
+  user-select: none;
+  background: var(--lavender-light);
+  transition: background .18s;
+}
+.schema-point-head:hover { background: var(--pink-light); }
+.schema-point-num {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--lavender);
+  color: white;
+  display: flex; align-items:center; justify-content:center;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900; font-size: .78rem;
+  flex-shrink: 0;
+}
+.schema-point-title {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: .92rem;
+  color: var(--text);
+  flex: 1;
+}
+.schema-optional {
+  font-size: .65rem;
+  font-weight: 700;
+  padding: .15rem .55rem;
+  border-radius: 50px;
+  background: var(--peach-light);
+  color: #b06040;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+}
+.schema-chevron { color: var(--text-soft); font-size:.8rem; transition: transform .2s; }
+.schema-point.open .schema-chevron { transform: rotate(90deg); }
+
+.schema-point-body {
+  display: none;
+  padding: .9rem 1rem .9rem 1.2rem;
+  background: white;
+  border-top: 1.5px solid var(--border);
+}
+.schema-point.open .schema-point-body { display: block; }
+
+.schema-point-body p {
+  font-size: .86rem;
+  line-height: 1.65;
+  color: var(--text-soft);
+  font-weight: 500;
+  margin-bottom: .5rem;
+}
+.schema-phrase {
+  background: var(--lavender-light);
+  border-radius: 10px;
+  padding: .5rem .85rem;
+  font-size: .82rem;
+  font-style: italic;
+  font-weight: 600;
+  color: #6b52a8;
+  margin-bottom: .4rem;
+  line-height: 1.5;
+}
+.schema-options { display: flex; flex-direction:column; gap:.3rem; margin-top:.4rem; }
+.schema-opt {
+  display: flex; align-items:flex-start; gap:.5rem;
+  font-size:.82rem; line-height:1.5; color:var(--text); font-weight:500;
+}
+.schema-opt-dot {
+  width:6px; height:6px; border-radius:50%;
+  background:var(--pink-deep); margin-top:.45rem; flex-shrink:0;
+}
+
+/* ── CARD ANALYSIS ── */
+.card-meta {
+  background: linear-gradient(135deg, rgba(201,184,232,.2), rgba(168,212,245,.15));
+  padding: 1.4rem 2rem 1rem;
+  border-bottom: 2px solid var(--border);
+}
+.card-meta-title {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  font-size: 1.1rem;
+  color: var(--text);
+}
+.card-meta-author {
+  font-size: .82rem; color: var(--text-soft); font-weight: 600; margin-top: .2rem;
+}
+.card-meta-author span { color: var(--lavender); font-weight:700; }
+
+.analysis-body { padding: 1.2rem 2rem 1.8rem; }
+
+.a-section {
+  margin-bottom: 1rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  overflow: hidden;
+}
+.a-section-head {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .7rem 1rem;
+  cursor: pointer;
+  background: var(--lavender-light);
+  user-select: none;
+  transition: background .18s;
+}
+.a-section-head:hover { background: rgba(244,167,185,.15); }
+.a-num {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--pink-deep), var(--lavender));
+  color: white;
+  display: flex; align-items:center; justify-content:center;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900; font-size: .7rem; flex-shrink:0;
+}
+.a-label {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800; font-size: .88rem; color: var(--text); flex:1;
+}
+.a-chev { color: var(--text-soft); font-size:.75rem; transition: transform .2s; }
+.a-section.open .a-chev { transform: rotate(90deg); }
+
+.a-body {
+  display: none;
+  padding: .85rem 1.1rem .85rem 1.2rem;
+  background: white;
+  border-top: 1.5px solid var(--border);
+  font-size: .87rem;
+  line-height: 1.7;
+  color: var(--text);
+  font-weight: 500;
+}
+.a-section.open .a-body { display: block; }
+
+.a-body b { font-weight: 700; color: var(--text); }
+.a-body .quote {
+  background: var(--sky-light);
+  border-left: 3px solid var(--sky);
+  border-radius: 8px;
+  padding: .45rem .8rem;
+  font-style: italic;
+  margin: .5rem 0;
+  font-size: .84rem;
+  color: #2d6e99;
+}
+.a-body .tag {
+  display: inline-block;
+  background: var(--pink-light);
+  color: var(--pink-deep);
+  font-size: .7rem;
+  font-weight: 700;
+  padding: .1rem .5rem;
+  border-radius: 50px;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  margin-right: .3rem;
+  vertical-align: middle;
+}
+.a-body ul { padding-left: 1.1rem; }
+.a-body ul li { margin-bottom: .3rem; }
+.a-body .sf-grid { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.4rem; }
+.a-body .sf-chip {
+  background: var(--yellow-light);
+  border: 1.5px solid var(--yellow);
+  border-radius: 20px;
+  padding: .22rem .7rem;
+  font-size:.78rem; font-weight:700; color:#8a6810;
+}
+
+.expand-all-btn {
+  margin-bottom: 1rem;
+  padding: .4rem 1rem;
+  border-radius: 50px;
+  border: 2px solid var(--lavender);
+  background: var(--lavender-light);
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700; font-size: .8rem;
+  cursor: pointer; color: var(--text);
+  transition: all .18s;
+}
+.expand-all-btn:hover { background: var(--lavender); color: white; }
+
+footer {
+  text-align:center; padding:1.2rem;
+  font-size:.75rem; color:var(--text-soft);
+}
+
+@media (max-width:600px) {
+  .schema-body, .analysis-body { padding: 1rem 1.1rem; }
+  .card-meta, .schema-header { padding: 1.1rem 1.1rem .8rem; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="deco">🐱 ✿ 🌸 ✿ 🐱</div>
+  <h1>Text <span>Analysis</span></h1>
+  <p>схема аналізу · 9 текстів · Honey and Ashes by Janice Kulyk Keefer</p>
+</header>
+
+<div class="tab-bar-wrap">
+  <div class="tab-bar" id="tabBar">
+    <button class="tab-btn schema-tab active" onclick="switchTab('schema',this)">📋 Schema</button>
+    <button class="tab-btn card-tab" onclick="switchTab('card3',this)">Card 3</button>
+    <button class="tab-btn card-tab" onclick="switchTab('card5',this)">Card 5</button>
+    <button class="tab-btn card-tab" onclick="switchTab('card7',this)">Card 7</button>
+    <button class="tab-btn card-tab" onclick="switchTab('card13',this)">Card 13</button>
+    <button class="tab-btn card-tab" onclick="switchTab('card15',this)">Card 15</button>
+    <button class="tab-btn card-tab" onclick="switchTab('card16',this)">Card 16</button>
+    <button class="tab-btn card-tab" onclick="switchTab('card17',this)">Card 17</button>
+    <button class="tab-btn card-tab" onclick="switchTab('card18',this)">Card 18</button>
+    <button class="tab-btn card-tab" onclick="switchTab('card20',this)">Card 20</button>
+  </div>
+</div>
+
+<div class="tab-content-wrap">
+
+<!-- ══════════════════════════════════════════════════════ SCHEMA TAB -->
+<div class="tab-pane active" id="tab-schema">
+  <div class="schema-header">
+    <h2>📋 Analysis of the Text — Schema</h2>
+    <p>Натисни на пункт щоб розкрити визначення і фрази</p>
+  </div>
+  <div class="schema-body">
+
+    <div class="schema-point" id="sp1">
+      <div class="schema-point-head" onclick="toggleSchema('sp1')">
+        <span class="schema-point-num">1</span>
+        <span class="schema-point-title">Author & Place in Literature</span>
+        <span class="schema-optional">optional</span>
+        <span class="schema-chevron">▶</span>
+      </div>
+      <div class="schema-point-body">
+        <p>Коротка довідка про автора — національність, жанр, значення у літературі.</p>
+        <div class="schema-phrase">The author is a prominent / well-known / popular Canadian (American / English) writer.</div>
+        <div class="schema-phrase">He/She is considered one of the most significant voices in contemporary fiction.</div>
+        <div class="schema-phrase">The author's works are known for their lyrical prose and exploration of memory and identity.</div>
+      </div>
+    </div>
+
+    <div class="schema-point" id="sp2">
+      <div class="schema-point-head" onclick="toggleSchema('sp2')">
+        <span class="schema-point-num">2</span>
+        <span class="schema-point-title">Historical & Social Background</span>
+        <span class="schema-optional">optional</span>
+        <span class="schema-chevron">▶</span>
+      </div>
+      <div class="schema-point-body">
+        <p>Де і коли відбувається дія; який соціальний або історичний контекст.</p>
+        <div class="schema-phrase">The action takes place in [place], in the [early 20th century / 1930s / etc.].</div>
+        <div class="schema-phrase">The events described are connected with [war / immigration / family life / social upheaval].</div>
+        <div class="schema-phrase">The author paints a true and lively picture of Ukrainian village life / immigrant experience.</div>
+      </div>
+    </div>
+
+    <div class="schema-point" id="sp3">
+      <div class="schema-point-head" onclick="toggleSchema('sp3')">
+        <span class="schema-point-num">3</span>
+        <span class="schema-point-title">Connotation of the Title</span>
+        <span class="schema-optional">optional</span>
+        <span class="schema-chevron">▶</span>
+      </div>
+      <div class="schema-point-body">
+        <p>Що означає назва; чи є алюзія на інший твір, Біблію, прислів'я, ідею.</p>
+        <div class="schema-phrase">The story is entitled "…" because it tells us about…</div>
+        <div class="schema-phrase">The title is an allusion to [a biblical story / a proverb / an idea of…].</div>
+        <div class="schema-phrase">"Honey and Ashes" is a metaphor for the duality of family memory — sweetness and loss intertwined.</div>
+      </div>
+    </div>
+
+    <div class="schema-point" id="sp4">
+      <div class="schema-point-head" onclick="toggleSchema('sp4')">
+        <span class="schema-point-num">4</span>
+        <span class="schema-point-title">Theme of the Text</span>
+        <span class="schema-chevron">▶</span>
+      </div>
+      <div class="schema-point-body">
+        <p>Головна тема — про що текст? Що зображується?</p>
+        <div class="schema-phrase">The theme of the text is the description of…</div>
+        <div class="schema-phrase">The text shows us [family relationships / survival / memory / identity / immigration].</div>
+        <div class="schema-phrase">The central theme revolves around [love / loss / the bond between generations].</div>
+      </div>
+    </div>
+
+    <div class="schema-point" id="sp5">
+      <div class="schema-point-head" onclick="toggleSchema('sp5')">
+        <span class="schema-point-num">5</span>
+        <span class="schema-point-title">Message of the Text</span>
+        <span class="schema-chevron">▶</span>
+      </div>
+      <div class="schema-point-body">
+        <p>Головна ідея, яку автор хоче донести читачу. Що вчить цей текст?</p>
+        <div class="schema-phrase">The message of the text may be presented like this: …</div>
+        <div class="schema-phrase">The book teaches its reader that [family bonds / memory / resilience] matter deeply.</div>
+        <div class="schema-phrase">The author suggests that the past shapes who we are and must be acknowledged.</div>
+      </div>
+    </div>
+
+    <div class="schema-point" id="sp6">
+      <div class="schema-point-head" onclick="toggleSchema('sp6')">
+        <span class="schema-point-num">6</span>
+        <span class="schema-point-title">Brief Summary</span>
+        <span class="schema-optional">optional</span>
+        <span class="schema-chevron">▶</span>
+      </div>
+      <div class="schema-point-body">
+        <p>Короткий переказ — хто, що, де, коли.</p>
+        <div class="schema-phrase">Let me give you a brief summary of the text.</div>
+        <div class="schema-phrase">The passage describes [the narrator's grandmother Olena / the departure of the family / the childhood memory of…].</div>
+      </div>
+    </div>
+
+    <div class="schema-point" id="sp7">
+      <div class="schema-point-head" onclick="toggleSchema('sp7')">
+        <span class="schema-point-num">7</span>
+        <span class="schema-point-title">What the Passage Presents</span>
+        <span class="schema-chevron">▶</span>
+      </div>
+      <div class="schema-point-body">
+        <p>Тип тексту: нарація, опис, характеристика, портрет, діалог, або поєднання.</p>
+        <div class="schema-options">
+          <div class="schema-opt"><span class="schema-opt-dot"></span><span><b>Narration:</b> the passage presents a piece of narration — it describes the events and people who take part in them.</span></div>
+          <div class="schema-opt"><span class="schema-opt-dot"></span><span><b>Description:</b> it's a vivid description of [nature / big city / small village].</span></div>
+          <div class="schema-opt"><span class="schema-opt-dot"></span><span><b>Character-drawing:</b> the author is very good at describing people's inner world, thoughts, emotions.</span></div>
+          <div class="schema-opt"><span class="schema-opt-dot"></span><span><b>Portraiture + character-drawing:</b> the author describes the appearance and traits of characters.</span></div>
+          <div class="schema-opt"><span class="schema-opt-dot"></span><span><b>Dialogue:</b> the author is a great master of dialogues.</span></div>
+          <div class="schema-opt"><span class="schema-opt-dot"></span><span><b>Amalgamation:</b> we can see pieces of character-drawing and description combined.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="schema-point" id="sp8">
+      <div class="schema-point-head" onclick="toggleSchema('sp8')">
+        <span class="schema-point-num">8</span>
+        <span class="schema-point-title">Logical Parts</span>
+        <span class="schema-chevron">▶</span>
+      </div>
+      <div class="schema-point-body">
+        <p>Поділ тексту на логічні частини.</p>
+        <div class="schema-phrase">The text can be divided into [two / three] logical parts.</div>
+        <div class="schema-phrase">The 1st part tells us about… The 2nd part presents… The 3rd part concludes with…</div>
+      </div>
+    </div>
+
+    <div class="schema-point" id="sp9">
+      <div class="schema-point-head" onclick="toggleSchema('sp9')">
+        <span class="schema-point-num">9</span>
+        <span class="schema-point-title">Climax of the Story</span>
+        <span class="schema-chevron">▶</span>
+      </div>
+      <div class="schema-point-body">
+        <p>Найвища точка напруги або інтересу.</p>
+        <div class="schema-phrase">I believe the highest point of interest is the episode when…</div>
+        <div class="schema-phrase">This is the climax of the story because it reaches its highest degree of tension here.</div>
+      </div>
+    </div>
+
+    <div class="schema-point" id="sp10">
+      <div class="schema-point-head" onclick="toggleSchema('sp10')">
+        <span class="schema-point-num">10</span>
+        <span class="schema-point-title">Key of the Story</span>
+        <span class="schema-chevron">▶</span>
+      </div>
+      <div class="schema-point-body">
+        <p>Тональність твору — гумористична, лірична, драматична, іронічна, саркастична тощо.</p>
+        <div class="schema-options">
+          <div class="schema-opt"><span class="schema-opt-dot"></span><span>The story is written in a <b>lyrical key</b> — one can't help admiring beautiful descriptions of nature, of people's relations.</span></div>
+          <div class="schema-opt"><span class="schema-opt-dot"></span><span>The story is written in a <b>dramatic key</b> — the events are a great drama of life of the main heroes.</span></div>
+          <div class="schema-opt"><span class="schema-opt-dot"></span><span>The story is written in a <b>humorous key</b> — the author doesn't laugh at his heroes, he smiles together with them.</span></div>
+          <div class="schema-opt"><span class="schema-opt-dot"></span><span>The story is written in a <b>satirical key</b> — the irony is bitter; the author criticizes the faults of society.</span></div>
+          <div class="schema-opt"><span class="schema-opt-dot"></span><span>The story is written in a <b>matter-of-fact key</b> — unemotional, yet this manner adds much to the dramatic effect.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="schema-point" id="sp11">
+      <div class="schema-point-head" onclick="toggleSchema('sp11')">
+        <span class="schema-point-num">11</span>
+        <span class="schema-point-title">Method of Portraying Characters</span>
+        <span class="schema-chevron">▶</span>
+      </div>
+      <div class="schema-point-body">
+        <p>Як автор показує персонажів — прямо чи опосередковано?</p>
+        <div class="schema-options">
+          <div class="schema-opt"><span class="schema-opt-dot"></span><span><b>Direct:</b> the author presents his hero directly — he tells us that he/she is [clever / brave / stubborn].</span></div>
+          <div class="schema-opt"><span class="schema-opt-dot"></span><span><b>Indirect:</b> the author presents his heroes through their actions, thoughts, feelings, words, attitude to other people.</span></div>
+        </div>
+        <div class="schema-phrase" style="margin-top:.5rem">I like the hero because… / One can't help sympathizing with X when one reads about…</div>
+      </div>
+    </div>
+
+    <div class="schema-point" id="sp12">
+      <div class="schema-point-head" onclick="toggleSchema('sp12')">
+        <span class="schema-point-num">12</span>
+        <span class="schema-point-title">Expressive Means (Stylistic Devices)</span>
+        <span class="schema-chevron">▶</span>
+      </div>
+      <div class="schema-point-body">
+        <p>Засоби виразності — стилістичні прийоми, що роблять текст живим і виразним.</p>
+        <div class="schema-phrase">The text is vivid and interesting because the author uses a number of expressive means.</div>
+        <div class="schema-phrase">They are of great stylistic value; they make the reader feel that she is in the middle of the events.</div>
+        <p style="margin-top:.5rem">Назви конкретні: <b>metaphors, epithets, similes, hyperbole, parallel construction, allusion, oxymoron</b> etc. — і наведи приклад з тексту.</p>
+      </div>
+    </div>
+
+    <div class="schema-point" id="sp13">
+      <div class="schema-point-head" onclick="toggleSchema('sp13')">
+        <span class="schema-point-num">13</span>
+        <span class="schema-point-title">Semantic Fields</span>
+        <span class="schema-chevron">▶</span>
+      </div>
+      <div class="schema-point-body">
+        <p>Групи слів за семантикою — що вони разом означають.</p>
+        <div class="schema-phrase">One can compile several semantic fields on the basis of this text.</div>
+        <div class="schema-phrase">Such words as [river, current, water, flood, drowning] can be combined into the semantic field of <b>water / danger</b>.</div>
+        <div class="schema-phrase">The semantic field of <b>memory</b> includes such words as: photograph, portrait, face, remember, past, haunted.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ CARD 3 -->
+<div class="tab-pane" id="tab-card3">
+  <div class="card-meta">
+    <div class="card-meta-title">Card 3 — The River Zbruch</div>
+    <div class="card-meta-author">from <span>Honey and Ashes: A Story of Family</span> (1998) · Janice Kulyk Keefer</div>
+  </div>
+  <div class="analysis-body">
+    <button class="expand-all-btn" onclick="expandAll('tab-card3')">Expand All ▾</button>
+    <div id="c3s1" class="a-section">
+      <div class="a-section-head" onclick="toggleA('c3s1')"><span class="a-num">1</span><span class="a-label">Author & Place in Literature</span><span class="a-chev">▶</span></div>
+      <div class="a-body">Janice Kulyk Keefer is a prominent Canadian writer of Ukrainian descent. She is known for her lyrical, memory-driven prose exploring family history, diaspora identity, and the weight of the past. <em>Honey and Ashes</em> (1998) is her acclaimed memoir-novel blending personal and family history.</div>
+    </div>
+    <div id="c3s2" class="a-section">
+      <div class="a-section-head" onclick="toggleA('c3s2')"><span class="a-num">2</span><span class="a-label">Historical & Social Background</span><span class="a-chev">▶</span></div>
+      <div class="a-body">The action takes place in the village of Staromischyna, on the border between Poland and Soviet Ukraine, in the early 20th century (c. 1920s–1930s). The events are connected with the turbulent political division of Western Ukraine — the Zbruch river served as the border between Polish-controlled Galicia and Soviet territory. The author paints a vivid picture of rural Ukrainian life under geopolitical pressure.</div>
+    </div>
+    <div id="c3s3" class="a-section">
+      <div class="a-section-head" onclick="toggleA('c3s3')"><span class="a-num">3</span><span class="a-label">Connotation of the Title</span><span class="a-chev">▶</span></div>
+      <div class="a-body">The broader title <em>"Honey and Ashes"</em> is a metaphor for the dual nature of family memory — sweetness and ruin, life and loss coexisting. This passage focuses on the Zbruch river as a symbolic border: between safety and danger, the known and the unknown, homeland and exile.</div>
+    </div>
+    <div id="c3s4" class="a-section">
+      <div class="a-section-head" onclick="toggleA('c3s4')"><span class="a-num">4</span><span class="a-label">Theme</span><span class="a-chev">▶</span></div>
+      <div class="a-body">The theme of the text is the description of the river Zbruch as a historical and personal border. The text shows us how a physical landscape becomes charged with political danger, childhood memory, and cultural identity. The river is simultaneously a source of life (women retting flax, orchards near its banks) and death (soldiers, drowning, escape attempts).</div>
+    </div>
+    <div id="c3s5" class="a-section">
+      <div class="a-section-head" onclick="toggleA('c3s5')"><span class="a-num">5</span><span class="a-label">Message</span><span class="a-chev">▶</span></div>
+      <div class="a-body">The message may be presented like this: the landscape of our origins shapes us in ways we carry long into adulthood. The text teaches the reader that borders — political, physical, personal — define the lives of ordinary people in profound, often dangerous ways.</div>
+    </div>
+    <div id="c3s6" class="a-section">
+      <div class="a-section-head" onclick="toggleA('c3s6')"><span class="a-num">6</span><span class="a-label">Brief Summary</span><span class="a-chev">▶</span></div>
+      <div class="a-body">The narrator describes the river Zbruch — the historical border between Poland and the Soviet Union — as it appears in her family's stories. She quotes Isaac Babel's description of crossing the river in 1920. She then describes the village women using a smaller river for flax-retting, and recounts the childhood near-drowning of her mother Natalia, who fell into a pit near the riverbank and was nearly carried away by the current.</div>
+    </div>
+    <div id="c3s7" class="a-section">
+      <div class="a-section-head" onclick="toggleA('c3s7')"><span class="a-num">7</span><span class="a-label">What the Passage Presents</span><span class="a-chev">▶</span></div>
+      <div class="a-body">The passage presents an <b>amalgamation</b> of narration and description. The narrator combines vivid landscape description (the Zbruch and its orchards) with a piece of narration — the story of young Natalia's near-drowning. There is also an embedded literary allusion (Babel's <em>Red Cavalry</em>) which gives the passage an intertextual, essay-like quality.</div>
+    </div>
+    <div id="c3s8" class="a-section">
+      <div class="a-section-head" onclick="toggleA('c3s8')"><span class="a-num">8</span><span class="a-label">Logical Parts</span><span class="a-chev">▶</span></div>
+      <div class="a-body">The text can be divided into three logical parts. The <b>1st part</b> introduces the river Zbruch as a political border and dangerous natural force. The <b>2nd part</b> describes the peaceful uses of the smaller river by village women and children, establishing the contrast between danger and ordinary life. The <b>3rd part</b> narrates Natalia's childhood near-drowning — the personal collision with the river's threat.</div>
+    </div>
+    <div id="c3s9" class="a-section">
+      <div class="a-section-head" onclick="toggleA('c3s9')"><span class="a-num">9</span><span class="a-label">Climax</span><span class="a-chev">▶</span></div>
+      <div class="a-body">The highest point of tension is the episode when young Natalia falls into the pit near the river and is nearly swept away by the current while her cousins fail to notice she is drowning. The story reaches its peak of danger here — the river that has been described as treacherous throughout now almost claims the narrator's mother.</div>
+    </div>
+    <div id="c3s10" class="a-section">
+      <div class="a-section-head" onclick="toggleA('c3s10')"><span class="a-num">10</span><span class="a-label">Key of the Story</span><span class="a-chev">▶</span></div>
+      <div class="a-body">The passage is written in a <b>lyrical and dramatic key</b>. The lyrical quality comes from the beautiful, sensory descriptions of the river, orchards, and spring blossoms. The dramatic key emerges in the political danger and the near-drowning episode. One cannot help admiring the gorgeous image of young Natalia running through the orchard <em>"with her mouth open and her arms outstretched"</em> — immediately followed by catastrophe.</div>
+    </div>
+    <div id="c3s11" class="a-section">
+      <div class="a-section-head" onclick="toggleA('c3s11')"><span class="a-num">11</span><span class="a-label">Method of Portraying Characters</span><span class="a-chev">▶</span></div>
+      <div class="a-body">The author presents Natalia <b>indirectly</b> — through a childhood action rather than explicit description. Her personality (joyful, impulsive, open) is revealed through the image of a ten-year-old running between blooming trees with arms outstretched. The village women are portrayed through collective action (retting flax), suggesting community, persistence, and the rhythms of rural life.</div>
+    </div>
+    <div id="c3s12" class="a-section">
+      <div class="a-section-head" onclick="toggleA('c3s12')"><span class="a-num">12</span><span class="a-label">Expressive Means</span><span class="a-chev">▶</span></div>
+      <div class="a-body">
+        The text is vivid and lyrical, rich in expressive means:
+        <div class="quote"><span class="tag">Metaphor</span> "the current of the Zbruch is as treacherous as it is strong; it can drag you under and away, all the way into another country" — the river as a force of political and personal annihilation.</div>
+        <div class="quote"><span class="tag">Simile</span> "Petals… turning the air so sweet" combined with sensory description creates an immersive, dreamlike tone.</div>
+        <div class="quote"><span class="tag">Allusion</span> The Babel quotation ("The blackened Zubrich growls, tying its rapids in foamy knots") is a literary allusion that anchors private family history in wider historical narrative.</div>
+        <div class="quote"><span class="tag">Epithet</span> "inky waters", "treacherous current", "brilliant squares of summer snow" — emotionally charged adjectives revealing the author's personal relationship to this landscape.</div>
+        <div class="quote"><span class="tag">Parallel Construction</span> "the Russian ones shoot at workers… the Polish ones aim at students…" — creates a bitter symmetry of political oppression.</div>
+      </div>
+    </div>
+    <div id="c3s13" class="a-section">
+      <div class="a-section-head" onclick="toggleA('c3s13')"><span class="a-num">13</span><span class="a-label">Semantic Fields</span><span class="a-chev">▶</span></div>
+      <div class="a-body">
+        One can compile several semantic fields:
+        <div class="sf-grid">
+          <span class="sf-chip">💧 Water / Danger</span><span class="sf-chip">🌸 Nature / Life</span><span class="sf-chip">⚔️ War / Politics</span><span class="sf-chip">🏡 Village Life</span>
+        </div>
+        The <b>semantic field of water/danger</b> includes: river, current, drowning, deep, treacherous, drag, plunge, vanish.<br>
+        The <b>semantic field of nature/life</b> includes: orchards, petals, plums, cherries, apples, snow, blossoms, sweet.<br>
+        The <b>semantic field of politics/border</b> includes: border, soldiers, shoot, fugitives, escape, bullets, the other country.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ CARD 5 -->
+<div class="tab-pane" id="tab-card5">
+  <div class="card-meta">
+    <div class="card-meta-title">Card 5 — The House in Staromischyna</div>
+    <div class="card-meta-author">from <span>Honey and Ashes: A Story of Family</span> (1998) · Janice Kulyk Keefer</div>
+  </div>
+  <div class="analysis-body">
+    <button class="expand-all-btn" onclick="expandAll('tab-card5')">Expand All ▾</button>
+    <div id="c5s1" class="a-section"><div class="a-section-head" onclick="toggleA('c5s1')"><span class="a-num">1</span><span class="a-label">Author & Place in Literature</span><span class="a-chev">▶</span></div><div class="a-body">Janice Kulyk Keefer is a prominent Canadian writer. In <em>Honey and Ashes</em> she reconstructs the story of her Ukrainian grandmother Olena and mother Natalia, blending memoir, history, and lyrical prose.</div></div>
+    <div id="c5s2" class="a-section"><div class="a-section-head" onclick="toggleA('c5s2')"><span class="a-num">2</span><span class="a-label">Historical & Social Background</span><span class="a-chev">▶</span></div><div class="a-body">The action takes place in the village of Staromischyna in Western Ukraine (then under Polish rule) in the early 20th century. The author paints a vivid picture of Ukrainian peasant life — poverty, communal values, the sacred role of the home (khata), and the gap between different social strata in the village.</div></div>
+    <div id="c5s3" class="a-section"><div class="a-section-head" onclick="toggleA('c5s3')"><span class="a-num">3</span><span class="a-label">Connotation of the Title</span><span class="a-chev">▶</span></div><div class="a-body">"Honey and Ashes" evokes the mixture of sweetness and tragedy embedded in family memory. This passage particularly deals with the svitlytsia — the best room, kept for guests and the dead — a space where beauty and grief literally meet. The small cold hand on the pillow is the "ashes" within the honey of family life.</div></div>
+    <div id="c5s4" class="a-section"><div class="a-section-head" onclick="toggleA('c5s4')"><span class="a-num">4</span><span class="a-label">Theme</span><span class="a-chev">▶</span></div><div class="a-body">The theme is the description of the Ukrainian peasant home as a space of memory, poverty, and quiet grief. The text shows us how the physical interior of a house — its rooms, objects, and arrangements — holds the deepest human truths: birth, death, love, loss, and aspiration.</div></div>
+    <div id="c5s5" class="a-section"><div class="a-section-head" onclick="toggleA('c5s5')"><span class="a-num">5</span><span class="a-label">Message</span><span class="a-chev">▶</span></div><div class="a-body">The message is that objects and spaces carry memory more faithfully than we realize. The text teaches the reader that grief is often discovered wordlessly — Natalia learns of her sister's death not from adults, but from a small cold hand she reaches for in the dark.</div></div>
+    <div id="c5s6" class="a-section"><div class="a-section-head" onclick="toggleA('c5s6')"><span class="a-num">6</span><span class="a-label">Brief Summary</span><span class="a-chev">▶</span></div><div class="a-body">The narrator describes the two-room Ukrainian peasant house: the mala khata where the family lives through winter, with its iron stove, clay pich, and communal sleeping, and the svitlytsia — the guest room with embroidered pillows and sacred objects. She recounts how Natalia, at age five, discovers her youngest sister's death by reaching for a pillow and finding a cold, still hand. The passage closes with the svitlytsia's surprising cultural wealth: books, an oil painting, a portrait of Emperor Franz Josef.</div></div>
+    <div id="c5s7" class="a-section"><div class="a-section-head" onclick="toggleA('c5s7')"><span class="a-num">7</span><span class="a-label">What the Passage Presents</span><span class="a-chev">▶</span></div><div class="a-body">The passage presents an <b>amalgamation of description and narration</b>. The detailed description of the house's rooms and objects is interrupted by a single, devastating narrative moment — the discovery of the dead child. The contrast between the careful domestic description and the shock of death is the passage's central artistic effect.</div></div>
+    <div id="c5s8" class="a-section"><div class="a-section-head" onclick="toggleA('c5s8')"><span class="a-num">8</span><span class="a-label">Logical Parts</span><span class="a-chev">▶</span></div><div class="a-body">The text is divided into two logical parts. The <b>1st part</b> describes the mala khata — the living space, its stoves, sleeping arrangements, and daily life. The <b>2nd part</b> describes the svitlytsia — the best room, its sacred objects, aspirational beauty, and the terrible discovery of the dead child hidden among the embroidered pillows.</div></div>
+    <div id="c5s9" class="a-section"><div class="a-section-head" onclick="toggleA('c5s9')"><span class="a-num">9</span><span class="a-label">Climax</span><span class="a-chev">▶</span></div><div class="a-body">The climax is the moment when Natalia reaches up to the highest pillow and finds "a small, cold hand." This single image carries the full weight of childhood loss, silent death, and the inadequacy of adult protection. The passage reaches its highest emotional intensity here.</div></div>
+    <div id="c5s10" class="a-section"><div class="a-section-head" onclick="toggleA('c5s10')"><span class="a-num">10</span><span class="a-label">Key of the Story</span><span class="a-chev">▶</span></div><div class="a-body">The passage is written in a <b>lyrical and dramatic key</b>. The lyrical descriptions of embroidered pillows, warm stoves, and communal life give way to understated dramatic grief. Notably, the author's mother tells this story "without tears, without a catch in her voice" — yet the passage's key is deeply emotional through restraint, not display.</div></div>
+    <div id="c5s11" class="a-section"><div class="a-section-head" onclick="toggleA('c5s11')"><span class="a-num">11</span><span class="a-label">Method of Portraying Characters</span><span class="a-chev">▶</span></div><div class="a-body">The author portrays Natalia and her mother Olena <b>indirectly</b> — through their actions, objects they keep, and the domestic space they create. Olena's pride is revealed through the meticulously kept svitlytsia despite poverty; Natalia's personality is shown through a single physical gesture — reaching on tiptoe for the highest pillow.</div></div>
+    <div id="c5s12" class="a-section"><div class="a-section-head" onclick="toggleA('c5s12')"><span class="a-num">12</span><span class="a-label">Expressive Means</span><span class="a-chev">▶</span></div><div class="a-body">
+        <div class="quote"><span class="tag">Metaphor</span> "your wealth, your standing in the village are measured by the pillows piled on this bed" — social status expressed through domestic objects.</div>
+        <div class="quote"><span class="tag">Epithet</span> "the spotless, chilly svitlytsia" — the coldness of the room mirrors the coldness of death within it.</div>
+        <div class="quote"><span class="tag">Metaphor</span> "a small, cold hand" — understated yet devastating; death rendered as a tactile discovery.</div>
+        <div class="quote"><span class="tag">Metaphor</span> "My memory snapped — snapped like a switch that floods a room with light" — memory as sudden, involuntary illumination.</div>
+        <div class="quote"><span class="tag">Irony</span> The most beautiful room in the house — kept for "guests, or your dead" — is the room where death resides.</div>
+    </div></div>
+    <div id="c5s13" class="a-section"><div class="a-section-head" onclick="toggleA('c5s13')"><span class="a-num">13</span><span class="a-label">Semantic Fields</span><span class="a-chev">▶</span></div><div class="a-body">
+        <div class="sf-grid"><span class="sf-chip">🏠 Domestic Space</span><span class="sf-chip">💀 Death / Grief</span><span class="sf-chip">🌿 Material Culture</span><span class="sf-chip">🧠 Memory</span></div>
+        The <b>semantic field of domestic space</b>: stove, pich, bed, bench, attic, floor, wall, room, komora.<br>
+        The <b>semantic field of death/grief</b>: cold, small hand, died, dead, preserving, nothingness, fall-out shelter.<br>
+        The <b>semantic field of memory</b>: memory snapped, story, telling, remember, project, light.
+    </div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ CARD 7 -->
+<div class="tab-pane" id="tab-card7">
+  <div class="card-meta">
+    <div class="card-meta-title">Card 7 — Olena at the Harvest Dance</div>
+    <div class="card-meta-author">from <span>Honey and Ashes: A Story of Family</span> (1998) · Janice Kulyk Keefer</div>
+  </div>
+  <div class="analysis-body">
+    <button class="expand-all-btn" onclick="expandAll('tab-card7')">Expand All ▾</button>
+    <div id="c7s1" class="a-section"><div class="a-section-head" onclick="toggleA('c7s1')"><span class="a-num">1</span><span class="a-label">Author & Place in Literature</span><span class="a-chev">▶</span></div><div class="a-body">Janice Kulyk Keefer is a prominent Canadian writer known for lyrical, memory-rich prose. In this passage she reconstructs the moment her grandparents Olena and Tomasz first met, blending historical detail with intimate emotional portraiture.</div></div>
+    <div id="c7s2" class="a-section"><div class="a-section-head" onclick="toggleA('c7s2')"><span class="a-num">2</span><span class="a-label">Historical & Social Background</span><span class="a-chev">▶</span></div><div class="a-body">The passage is set in a Ukrainian village in the aftermath of WWI (c. 1919–1920). The social context is rural village life — a harvest dance as one of the few public social occasions. The presence of a returned soldier and the detail of typhus reflect the period's fragility: illness, war, and social disruption shape even a simple dance.</div></div>
+    <div id="c7s3" class="a-section"><div class="a-section-head" onclick="toggleA('c7s3')"><span class="a-num">3</span><span class="a-label">Connotation of the Title</span><span class="a-chev">▶</span></div><div class="a-body">"Honey and Ashes" as a whole title perfectly frames this passage: the harvest dance (sweetness, celebration, young love beginning) is shadowed by Olena's recent typhus and her father's death (the ashes of grief). Love and loss begin together from the very first moment.</div></div>
+    <div id="c7s4" class="a-section"><div class="a-section-head" onclick="toggleA('c7s4')"><span class="a-num">4</span><span class="a-label">Theme</span><span class="a-chev">▶</span></div><div class="a-body">The theme is the description of a first meeting — the origin of a love story — set against the backdrop of illness, vulnerability, and rural community life. The text shows us how pride, tenderness, and chance conspire at the beginning of a life's great relationship.</div></div>
+    <div id="c7s5" class="a-section"><div class="a-section-head" onclick="toggleA('c7s5')"><span class="a-num">5</span><span class="a-label">Message</span><span class="a-chev">▶</span></div><div class="a-body">The message is that love recognizes dignity and worth where others see only vulnerability. The text teaches that the most enduring partnerships begin not with conventional beauty, but with the recognition of strength — Tomasz is drawn to Olena's pride, not despite her baldness, but because of what it reveals about her character.</div></div>
+    <div id="c7s6" class="a-section"><div class="a-section-head" onclick="toggleA('c7s6')"><span class="a-num">6</span><span class="a-label">Brief Summary</span><span class="a-chev">▶</span></div><div class="a-body">The narrator introduces her grandmother Olena at eighteen, recovering from typhus at a harvest barn dance: bald, proud, wearing a kerchief. A war veteran named Tomasz catches every woman's attention with his elegant dancing. When a jealous girl tears Olena's kerchief away to expose her baldness, Olena runs in shame. Tomasz follows her into the orchard by the river, and there, tenderly, their love begins.</div></div>
+    <div id="c7s7" class="a-section"><div class="a-section-head" onclick="toggleA('c7s7')"><span class="a-num">7</span><span class="a-label">What the Passage Presents</span><span class="a-chev">▶</span></div><div class="a-body">The passage presents <b>portraiture combined with character-drawing and narration</b>. Olena's physical appearance (grey eyes, bald head, kerchief) is described alongside her inner character (pride, self-control, hidden pain). The narrative of the dance and the moment of exposure combines with vivid character revelation.</div></div>
+    <div id="c7s8" class="a-section"><div class="a-section-head" onclick="toggleA('c7s8')"><span class="a-num">8</span><span class="a-label">Logical Parts</span><span class="a-chev">▶</span></div><div class="a-body">The text divides into three logical parts. The <b>1st part</b> introduces Olena — her appearance, typhus, and proud demeanour at the dance. The <b>2nd part</b> describes Tomasz — his arresting, angel-like dancing — and the jealous girl's act of cruelty. The <b>3rd part</b> moves to the orchard, where Tomasz's tenderness transforms humiliation into the beginning of love.</div></div>
+    <div id="c7s9" class="a-section"><div class="a-section-head" onclick="toggleA('c7s9')"><span class="a-num">9</span><span class="a-label">Climax</span><span class="a-chev">▶</span></div><div class="a-body">The climax is the moment another girl tears away Olena's kerchief, publicly exposing her bare scalp. This act of cruelty is the pivot of the passage — it forces Olena to flee and sets in motion Tomasz's pursuit, which leads to their love beginning in the orchard.</div></div>
+    <div id="c7s10" class="a-section"><div class="a-section-head" onclick="toggleA('c7s10')"><span class="a-num">10</span><span class="a-label">Key of the Story</span><span class="a-chev">▶</span></div><div class="a-body">The passage is written in a <b>lyrical and romantic key</b>, with moments of dramatic tension. One cannot help admiring the beautiful description of Tomasz dancing: <em>"he glides across the floor as if he were an angel off an icon, shod in clouds, not leather."</em> The story's close — Tomasz kissing Olena's bare scalp in the moonlit orchard — is deeply tender and lyrical.</div></div>
+    <div id="c7s11" class="a-section"><div class="a-section-head" onclick="toggleA('c7s11')"><span class="a-num">11</span><span class="a-label">Method of Portraying Characters</span><span class="a-chev">▶</span></div><div class="a-body">Both characters are presented <b>indirectly and directly</b>. Olena's pride is both stated directly ("that pride marking her out as different") and shown through her composed expression and her reaction to public humiliation. Tomasz is portrayed through his actions — his dancing, his pursuit of Olena, his gesture of kissing her scalp — revealing tenderness without words.</div></div>
+    <div id="c7s12" class="a-section"><div class="a-section-head" onclick="toggleA('c7s12')"><span class="a-num">12</span><span class="a-label">Expressive Means</span><span class="a-chev">▶</span></div><div class="a-body">
+        <div class="quote"><span class="tag">Simile</span> "he glides across the floor as if he were an angel off an icon, shod in clouds, not leather" — an extraordinary simile connecting Tomasz to Ukrainian religious iconography.</div>
+        <div class="quote"><span class="tag">Metaphor</span> "her mouth wears the smile of someone who has learned early on to disguise the limitless meaning of that small word, pain" — pain compressed into a half-smile.</div>
+        <div class="quote"><span class="tag">Epithet</span> "proud-eyed girl", "whisky-watery eyes" (the musicians), "tenderest of Ukrainian songs" — emotionally precise characterisation.</div>
+        <div class="quote"><span class="tag">Allusion</span> The Ukrainian folk song about the lover in the moonlit orchard is a cultural allusion that elevates Tomasz's pursuit into a timeless romantic tradition.</div>
+    </div></div>
+    <div id="c7s13" class="a-section"><div class="a-section-head" onclick="toggleA('c7s13')"><span class="a-num">13</span><span class="a-label">Semantic Fields</span><span class="a-chev">▶</span></div><div class="a-body">
+        <div class="sf-grid"><span class="sf-chip">💃 Dance / Community</span><span class="sf-chip">🏥 Illness / Survival</span><span class="sf-chip">💛 Love / Tenderness</span><span class="sf-chip">😔 Shame / Pride</span></div>
+        The <b>semantic field of illness/survival</b>: typhus, fever, hair fall out, bald, kerchief, burned from the root.<br>
+        The <b>semantic field of love/tenderness</b>: orchard, moon, kisses, plush of scalp, tenderness, sweetheart, won.<br>
+        The <b>semantic field of pride/shame</b>: pride, exposed, nakedness, ran, disguise, different, stood composed.
+    </div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ CARD 13 -->
+<div class="tab-pane" id="tab-card13">
+  <div class="card-meta">
+    <div class="card-meta-title">Card 13 — The Composite Photograph</div>
+    <div class="card-meta-author">from <span>Honey and Ashes: A Story of Family</span> (1998) · Janice Kulyk Keefer</div>
+  </div>
+  <div class="analysis-body">
+    <button class="expand-all-btn" onclick="expandAll('tab-card13')">Expand All ▾</button>
+    <div id="c13s4" class="a-section"><div class="a-section-head" onclick="toggleA('c13s4')"><span class="a-num">4</span><span class="a-label">Theme</span><span class="a-chev">▶</span></div><div class="a-body">The theme is the description of a family photograph — and the lie it tells. The text shows us how photography, memory, and family history are bound together by wishful reconstruction: the composite portrait (grandfather's Toronto image joined to his wife and children in Ukraine) literalises the gap between presence and absence, between what families wish to be and what separation makes impossible.</div></div>
+    <div id="c13s5" class="a-section"><div class="a-section-head" onclick="toggleA('c13s5')"><span class="a-num">5</span><span class="a-label">Message</span><span class="a-chev">▶</span></div><div class="a-body">The message is that family memory is partly constructed, partly wished-for. The passage teaches the reader that photographs carry not just images but the desires and silences of those who made them — and that absence is written into even the most "complete" family portrait.</div></div>
+    <div id="c13s6" class="a-section"><div class="a-section-head" onclick="toggleA('c13s6')"><span class="a-num">6</span><span class="a-label">Brief Summary</span><span class="a-chev">▶</span></div><div class="a-body">The narrator describes a family photograph she has known all her life — a portrait of her grandparents and their two daughters. She eventually realizes the photograph is composite: her grandfather's Toronto image was joined to a Ukrainian studio photograph of his wife and children. The passage continues with the birth of twins during a week of storms, narrated through young Natalia's frightened perspective.</div></div>
+    <div id="c13s7" class="a-section"><div class="a-section-head" onclick="toggleA('c13s7')"><span class="a-num">7</span><span class="a-label">What the Passage Presents</span><span class="a-chev">▶</span></div><div class="a-body">The passage presents an <b>amalgamation of character-drawing, narration, and description</b>. The opening section is meditative description (the photograph). The middle is character revelation (the narrator's childhood relationship to the image). The close shifts to dramatic narration — young Natalia sheltering in the barn during the twins' birth.</div></div>
+    <div id="c13s8" class="a-section"><div class="a-section-head" onclick="toggleA('c13s8')"><span class="a-num">8</span><span class="a-label">Logical Parts</span><span class="a-chev">▶</span></div><div class="a-body">Three parts: <b>1st</b> — description of the composite photograph and the narrator's childhood fear of its pale children. <b>2nd</b> — the revelation that the photograph is joined — "a scar between presence and absence." <b>3rd</b> — the birth of the twins: Natalia in the barn, the storm, the strange woman with two newborns.</div></div>
+    <div id="c13s9" class="a-section"><div class="a-section-head" onclick="toggleA('c13s9')"><span class="a-num">9</span><span class="a-label">Climax</span><span class="a-chev">▶</span></div><div class="a-body">The climax is the moment when Natalia runs from the barn into the rain and encounters the stranger holding two newborn babies — red-stained, tightly wrapped. The tension of the storm, the fear, the absent father, and the crisis all resolve in this single confrontation with new life.</div></div>
+    <div id="c13s10" class="a-section"><div class="a-section-head" onclick="toggleA('c13s10')"><span class="a-num">10</span><span class="a-label">Key of the Story</span><span class="a-chev">▶</span></div><div class="a-body">The passage is written in a <b>lyrical and dramatic key</b>. The meditation on photography is poetic and philosophical; the birth narrative is raw and storm-driven. The contrast between the composed family portrait and the chaos of actual birth reinforces the theme of constructed vs. lived reality.</div></div>
+    <div id="c13s11" class="a-section"><div class="a-section-head" onclick="toggleA('c13s11')"><span class="a-num">11</span><span class="a-label">Method of Portraying Characters</span><span class="a-chev">▶</span></div><div class="a-body">Characters are presented <b>indirectly</b>. Natalia's bravery and practicality are shown through her childhood response to crisis — she runs toward the house, not away from it. The grandfather's absence is portrayed through the photograph's technical deception; his emotional distance is embodied in the "scar" of the composite image.</div></div>
+    <div id="c13s12" class="a-section"><div class="a-section-head" onclick="toggleA('c13s12')"><span class="a-num">12</span><span class="a-label">Expressive Means</span><span class="a-chev">▶</span></div><div class="a-body">
+        <div class="quote"><span class="tag">Metaphor</span> "the scar between presence and absence" — the photographic seam becomes a metaphor for all separations, all silences in family history.</div>
+        <div class="quote"><span class="tag">Simile</span> "they were so pale, they seemed to be fading from the paper" — the dead children already disappearing from the living record.</div>
+        <div class="quote"><span class="tag">Epithet</span> "rain dark and thick as ink" — dense, suffocating, apocalyptic.</div>
+        <div class="quote"><span class="tag">Metaphor</span> "God's in a rage and walloping his angels" — a child's theology of the storm, vivid and immediate.</div>
+        <div class="quote"><span class="tag">Simile</span> "parents like bookends, holding nothing between them but empty air" — the image of the absent children given devastating form.</div>
+    </div></div>
+    <div id="c13s13" class="a-section"><div class="a-section-head" onclick="toggleA('c13s13')"><span class="a-num">13</span><span class="a-label">Semantic Fields</span><span class="a-chev">▶</span></div><div class="a-body">
+        <div class="sf-grid"><span class="sf-chip">📷 Photography / Memory</span><span class="sf-chip">🌧 Storm / Fear</span><span class="sf-chip">👶 Birth / Life</span><span class="sf-chip">🌫 Absence / Loss</span></div>
+        <b>Photography/memory</b>: portrait, photograph, print, tinting, frame, paper, seam, image.<br>
+        <b>Absence/loss</b>: scar, absence, fading, pale, dying, haunted, nothing, empty air.<br>
+        <b>Storm/fear</b>: rain, dark, thick as ink, river, drumming, rage, drenched, clots of mud.
+    </div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ CARD 15 -->
+<div class="tab-pane" id="tab-card15">
+  <div class="card-meta">
+    <div class="card-meta-title">Card 15 — Blessing & Chocolate</div>
+    <div class="card-meta-author">from <span>Honey and Ashes: A Story of Family</span> (1998) · Janice Kulyk Keefer</div>
+  </div>
+  <div class="analysis-body">
+    <button class="expand-all-btn" onclick="expandAll('tab-card15')">Expand All ▾</button>
+    <div id="c15s4" class="a-section"><div class="a-section-head" onclick="toggleA('c15s4')"><span class="a-num">4</span><span class="a-label">Theme</span><span class="a-chev">▶</span></div><div class="a-body">The theme is the description of emotional repression within a loving family — particularly the inability of Ukrainian immigrant parents to express praise or blessing aloud. The text shows us how love, when it cannot speak itself directly, finds displacement in gifts of sweetness and in accidental overheard words.</div></div>
+    <div id="c15s5" class="a-section"><div class="a-section-head" onclick="toggleA('c15s5')"><span class="a-num">5</span><span class="a-label">Message</span><span class="a-chev">▶</span></div><div class="a-body">The message is that love unexpressed leaves lifelong hunger. The text teaches that the need for a parent's blessing — acknowledgement of who we are — never entirely disappears. And the most moving praise can sometimes only be spoken by accident, to a stranger, at a graveside.</div></div>
+    <div id="c15s6" class="a-section"><div class="a-section-head" onclick="toggleA('c15s6')"><span class="a-num">6</span><span class="a-label">Brief Summary</span><span class="a-chev">▶</span></div><div class="a-body">The narrator meditates on the meaning of a blessing — the parental acknowledgement of a child's independent existence. She describes how her grandparents Olena and Tomasz gave blessings to grandchildren freely, but withheld them from their own daughters. The passage's heart is the cemetery scene: Natalia overhears her mother Olena praising her and her sister to a stranger at Tomasz's grave — the only time she has ever heard such words — and Olena immediately denies it when caught. The passage closes with reflections on sugar and chocolate as substitutes for spoken love.</div></div>
+    <div id="c15s7" class="a-section"><div class="a-section-head" onclick="toggleA('c15s7')"><span class="a-num">7</span><span class="a-label">What the Passage Presents</span><span class="a-chev">▶</span></div><div class="a-body">The passage presents an <b>amalgamation of character-drawing, narration, and lyrical essay</b>. The narrator's reflections on blessing function as character-drawing for the whole family system; the cemetery scene is narration; the closing section on chocolate and sugar is lyrical, personal, and essayistic.</div></div>
+    <div id="c15s9" class="a-section"><div class="a-section-head" onclick="toggleA('c15s9')"><span class="a-num">9</span><span class="a-label">Climax</span><span class="a-chev">▶</span></div><div class="a-body">The climax is the cemetery scene: Natalia stops dead behind the rowan tree, a bucket of water in her hands, hearing her mother praise her daughters to a stranger. When Olena sees her, she immediately reverts — "What are you staring at?" — and the praise is swallowed back into silence. Natalia's reply — "It's the first time I've ever heard you praise us" — is the most emotionally charged moment.</div></div>
+    <div id="c15s10" class="a-section"><div class="a-section-head" onclick="toggleA('c15s10')"><span class="a-num">10</span><span class="a-label">Key of the Story</span><span class="a-chev">▶</span></div><div class="a-body">The passage is written in a <b>lyrical and bittersweet key</b>. One cannot help sympathizing with Natalia as she stands behind the rowan tree, holding water, hearing love she has never been given directly. The author's irony is gentle — Olena's love is immense but imprisoned in cultural reticence.</div></div>
+    <div id="c15s12" class="a-section"><div class="a-section-head" onclick="toggleA('c15s12')"><span class="a-num">12</span><span class="a-label">Expressive Means</span><span class="a-chev">▶</span></div><div class="a-body">
+        <div class="quote"><span class="tag">Metaphor</span> "always playing to them, whether they sit in a curtained box at the edge of the stage or in the very front row" — parents as the permanent audience of a child's life.</div>
+        <div class="quote"><span class="tag">Metaphor</span> "sugar, honey and those rare oranges like small suns plucked from a sweeter sky" — sweetness as substitute for spoken love.</div>
+        <div class="quote"><span class="tag">Simile</span> "kisses were rare as money" — the emotional economy of a family that could not afford to spend either freely.</div>
+        <div class="quote"><span class="tag">Allusion</span> "a blessing" carries its full biblical connotation — parental blessing as sacred right and sacred wound.</div>
+    </div></div>
+    <div id="c15s13" class="a-section"><div class="a-section-head" onclick="toggleA('c15s13')"><span class="a-num">13</span><span class="a-label">Semantic Fields</span><span class="a-chev">▶</span></div><div class="a-body">
+        <div class="sf-grid"><span class="sf-chip">🙏 Blessing / Acknowledgement</span><span class="sf-chip">🍫 Sweetness / Substitute</span><span class="sf-chip">🤫 Silence / Repression</span></div>
+        <b>Blessing/acknowledgement</b>: blessing, praise, acknowledge, claim, existence, right, past.<br>
+        <b>Silence/repression</b>: too deep, too painful, never spoken, didn't say, only by accident, caught, stop talking.<br>
+        <b>Sweetness</b>: sugar, honey, chocolate, oranges, caches, sweet tooth, Black Magic, Gold.
+    </div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ CARD 16 -->
+<div class="tab-pane" id="tab-card16">
+  <div class="card-meta">
+    <div class="card-meta-title">Card 16 — Two Sisters: Natalia and Vira</div>
+    <div class="card-meta-author">from <span>Honey and Ashes: A Story of Family</span> (1998) · Janice Kulyk Keefer</div>
+  </div>
+  <div class="analysis-body">
+    <button class="expand-all-btn" onclick="expandAll('tab-card16')">Expand All ▾</button>
+    <div id="c16s4" class="a-section"><div class="a-section-head" onclick="toggleA('c16s4')"><span class="a-num">4</span><span class="a-label">Theme</span><span class="a-chev">▶</span></div><div class="a-body">The theme is the description of two sisters — Natalia and Vira — as contrasting yet equally remarkable survivors. The text shows us how character is formed by the very forces (illness, neglect, near-death) that threaten to destroy it. The sisters embody two essential human capacities: the will to take what is wanted (Natalia) and the hunger for knowledge and wonder (Vira).</div></div>
+    <div id="c16s5" class="a-section"><div class="a-section-head" onclick="toggleA('c16s5')"><span class="a-num">5</span><span class="a-label">Message</span><span class="a-chev">▶</span></div><div class="a-body">The message is that survival against indifference — even a neighbour's suggestion to smother a sick child — creates extraordinary human beings. The text teaches that a mother's stubborn love can defeat both death and social cruelty.</div></div>
+    <div id="c16s6" class="a-section"><div class="a-section-head" onclick="toggleA('c16s6')"><span class="a-num">6</span><span class="a-label">Brief Summary</span><span class="a-chev">▶</span></div><div class="a-body">The narrator explains the origins of her mother's and aunt's names. Natalia was misnamed by her father in a moment of celebratory plum-brandy excess. Vira was named for faith — appropriate to her survival against seemingly impossible odds: serial illnesses, neighbours who urged Olena to let her die. The passage describes Olena's ferocious resistance to her daughter's death, culminating in slapping Vira's swollen face to force open her lips. Vira grows into a scholar driven by insatiable curiosity.</div></div>
+    <div id="c16s7" class="a-section"><div class="a-section-head" onclick="toggleA('c16s7')"><span class="a-num">7</span><span class="a-label">What the Passage Presents</span><span class="a-chev">▶</span></div><div class="a-body">The passage presents <b>character-drawing combined with narration</b>. Both sisters are drawn through their essential nature (Natalia = desire, will; Vira = curiosity, wonder), and through specific formative scenes: Olena slapping Vira to save her life; Vira as an adult peering down a dairy cow's ear with a vet's instruments.</div></div>
+    <div id="c16s9" class="a-section"><div class="a-section-head" onclick="toggleA('c16s9')"><span class="a-num">9</span><span class="a-label">Climax</span><span class="a-chev">▶</span></div><div class="a-body">The climax is the scene in which Olena slaps her sick child harder and harder until Vira's lips burst open just wide enough to receive a teaspoon of water. This act of desperate, painful love — the mother who must hurt her child to save her — is the passage's highest emotional and moral peak.</div></div>
+    <div id="c16s10" class="a-section"><div class="a-section-head" onclick="toggleA('c16s10')"><span class="a-num">10</span><span class="a-label">Key of the Story</span><span class="a-chev">▶</span></div><div class="a-body">The passage is written in a <b>dramatic and lyrical key</b>. The repeated suggestion that Olena "throw a pillow over her face" — voiced by neighbours — is bitterly ironic and socially cutting. The lyrical key emerges in Vira's adult wonder: "Her awe could not have been greater if she'd looked through a telescope straight into the eye of Saturn."</div></div>
+    <div id="c16s12" class="a-section"><div class="a-section-head" onclick="toggleA('c16s12')"><span class="a-num">12</span><span class="a-label">Expressive Means</span><span class="a-chev">▶</span></div><div class="a-body">
+        <div class="quote"><span class="tag">Simile</span> "Her awe could not have been greater if she'd looked through a telescope straight into the eye of Saturn" — Vira's curiosity elevated to the cosmic.</div>
+        <div class="quote"><span class="tag">Metaphor</span> "born with that thick, blank caul over her eyes, she must spend her whole life tearing it away" — the caul (birth membrane) as metaphor for the veil of unknowing that Vira's curiosity lifts.</div>
+        <div class="quote"><span class="tag">Metaphor</span> "Two sisters, survivors in a world where not only lambs but grown rams are eaten by dogs and wolves" — survival framed as the central miracle of their existence.</div>
+        <div class="quote"><span class="tag">Irony</span> The neighbours' practical suggestion to smother a sick child — "God will forgive you" — is presented without explicit authorial comment, allowing its horror to speak for itself.</div>
+    </div></div>
+    <div id="c16s13" class="a-section"><div class="a-section-head" onclick="toggleA('c16s13')"><span class="a-num">13</span><span class="a-label">Semantic Fields</span><span class="a-chev">▶</span></div><div class="a-body">
+        <div class="sf-grid"><span class="sf-chip">🏥 Illness / Survival</span><span class="sf-chip">💪 Resistance / Stubbornness</span><span class="sf-chip">🔬 Curiosity / Knowledge</span></div>
+        <b>Illness/survival</b>: boils, staph, diphtheria, typhoid, scarlatina, fever, burns, crimson, swollen, slap, teaspoon of water.<br>
+        <b>Curiosity/knowledge</b>: scholar, doctor, diagnostician, connoisseur, wonder, awe, telescope, Saturn, learning, tearing away.
+    </div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ CARD 17 -->
+<div class="tab-pane" id="tab-card17">
+  <div class="card-meta">
+    <div class="card-meta-title">Card 17 — Leaving Staromischyna</div>
+    <div class="card-meta-author">from <span>Honey and Ashes: A Story of Family</span> (1998) · Janice Kulyk Keefer</div>
+  </div>
+  <div class="analysis-body">
+    <button class="expand-all-btn" onclick="expandAll('tab-card17')">Expand All ▾</button>
+    <div id="c17s4" class="a-section"><div class="a-section-head" onclick="toggleA('c17s4')"><span class="a-num">4</span><span class="a-label">Theme</span><span class="a-chev">▶</span></div><div class="a-body">The theme is the description of emigration — the departure of Olena, Natalia, and Vira from their village, their journey by train across Poland, and by ship across the Atlantic. The text shows us how departure is experienced differently at different ages and from different positions: the boy with a broken spine who cannot even wave goodbye; the girls who dance to sailors' accordions; the mother sick in her bunk for the entire voyage.</div></div>
+    <div id="c17s5" class="a-section"><div class="a-section-head" onclick="toggleA('c17s5')"><span class="a-num">5</span><span class="a-label">Message</span><span class="a-chev">▶</span></div><div class="a-body">The message is that emigration transforms people — even within the same journey, it is experienced as tragedy and adventure simultaneously. The text teaches that the young are resilient precisely because they have less to leave behind; the old carry the heavier burden of loss.</div></div>
+    <div id="c17s6" class="a-section"><div class="a-section-head" onclick="toggleA('c17s6')"><span class="a-num">6</span><span class="a-label">Brief Summary</span><span class="a-chev">▶</span></div><div class="a-body">The narrator imagines the day of departure from Staromischyna: the procession to the station, the tearful farewell to the family cow Helka, the poignant image of Bohdan (a boy with a broken spine) watching Natalia go. The family travels by train from Ternopil through Lwow and Warsaw to Gdynia, then by ship (the MS Pilsudski) through the English Channel to Canada. Olena is seasick the entire voyage; her daughters explore the ship, dance, and eat oranges.</div></div>
+    <div id="c17s7" class="a-section"><div class="a-section-head" onclick="toggleA('c17s7')"><span class="a-num">7</span><span class="a-label">What the Passage Presents</span><span class="a-chev">▶</span></div><div class="a-body">The passage presents <b>narration combined with description and character-drawing</b>. The journey is narrated with cinematic sweep; the description of the ship voyage is vivid and sensory; the characters of the three travellers emerge through their contrasting experiences of the same crossing.</div></div>
+    <div id="c17s9" class="a-section"><div class="a-section-head" onclick="toggleA('c17s9')"><span class="a-num">9</span><span class="a-label">Climax</span><span class="a-chev">▶</span></div><div class="a-body">The emotional climax is the moment of the train whistle: "the whistle blasts their ears and a whoosh of steam carries them away, perhaps for five years, perhaps forever." The open-endedness of this departure — five years, or forever — captures the full weight of emigration as irreversible choice.</div></div>
+    <div id="c17s10" class="a-section"><div class="a-section-head" onclick="toggleA('c17s10')"><span class="a-num">10</span><span class="a-label">Key of the Story</span><span class="a-chev">▶</span></div><div class="a-body">The passage is written in a <b>lyrical and dramatic key</b>, with a gentle irony. The author openly acknowledges: "It's impossible to keep romance out of this reconstruction." The girls' delight in woody, tasteless ship oranges is both comic and tender — "their pleasure" is undimmed by the oranges' actual quality.</div></div>
+    <div id="c17s12" class="a-section"><div class="a-section-head" onclick="toggleA('c17s12')"><span class="a-num">12</span><span class="a-label">Expressive Means</span><span class="a-chev">▶</span></div><div class="a-body">
+        <div class="quote"><span class="tag">Epithet</span> "secular form of religious procession" — the departure elevated to a sacred rite of passage.</div>
+        <div class="quote"><span class="tag">Metaphor</span> "they've already become strangers" — the cart driver's thought: departure severs connection instantly, even between lifelong neighbours.</div>
+        <div class="quote"><span class="tag">Hyperbole / Irony</span> "Natalia and Vira would have breathed it [romance] in along with the stink of vomit and overflowing toilets down in steerage" — romance and reality in the same breath.</div>
+        <div class="quote"><span class="tag">Epithet</span> Bohdan, "the boy with the smashed spine… jamming his hands in his pockets" because he cannot wave — a single image of absolute, unspoken loss.</div>
+    </div></div>
+    <div id="c17s13" class="a-section"><div class="a-section-head" onclick="toggleA('c17s13')"><span class="a-num">13</span><span class="a-label">Semantic Fields</span><span class="a-chev">▶</span></div><div class="a-body">
+        <div class="sf-grid"><span class="sf-chip">🚢 Journey / Movement</span><span class="sf-chip">👋 Farewell / Loss</span><span class="sf-chip">🌊 Sea / Adventure</span></div>
+        <b>Journey/movement</b>: procession, train, station, whistles, Gdynia, ship, Copenhagen, Rotterdam, Atlantic.<br>
+        <b>Farewell/loss</b>: say farewell, turn back, strangers, goodbye, bawling, led down the road, bought, forever.<br>
+        <b>Sea/adventure</b>: sailors, accordions, oranges, dining room, dancing, run the length of the ship, devour.
+    </div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ CARD 18 -->
+<div class="tab-pane" id="tab-card18">
+  <div class="card-meta">
+    <div class="card-meta-title">Card 18 — The Pysanka and the Basement</div>
+    <div class="card-meta-author">from <span>Honey and Ashes: A Story of Family</span> (1998) · Janice Kulyk Keefer</div>
+  </div>
+  <div class="analysis-body">
+    <button class="expand-all-btn" onclick="expandAll('tab-card18')">Expand All ▾</button>
+    <div id="c18s4" class="a-section"><div class="a-section-head" onclick="toggleA('c18s4')"><span class="a-num">4</span><span class="a-label">Theme</span><span class="a-chev">▶</span></div><div class="a-body">The theme is the description of memory as a subterranean dwelling — a house with stairs that lead not up but down into terror and treasure. The text shows us how objects (a painted Ukrainian Easter egg, an old refrigerator, shelves of preserved food) become anchors for memory, both comforting and threatening.</div></div>
+    <div id="c18s5" class="a-section"><div class="a-section-head" onclick="toggleA('c18s5')"><span class="a-num">5</span><span class="a-label">Message</span><span class="a-chev">▶</span></div><div class="a-body">The message is that the past is not stored above us — in attics, in idealized recollection — but below, underground, in basements and root cellars. Memory is not a pleasant revisit; it is a descent. The text teaches that to understand who we are, we must go underground into terror as well as treasure.</div></div>
+    <div id="c18s6" class="a-section"><div class="a-section-head" onclick="toggleA('c18s6')"><span class="a-num">6</span><span class="a-label">Brief Summary</span><span class="a-chev">▶</span></div><div class="a-body">The narrator holds a pysanka (Ukrainian painted Easter egg) made by an eighty-year-old craftsman. The image on it — house, walnut tree, stork, spoked orange sun — seems bright, but the background sky is deep brown, almost black: the darkness of the root cellar (lyokh) that contains and frames all the brightness. The narrator then dreams her way through her Canadian parents' basement: the storeroom with its broken refrigerator, jars of preserved food, and fall-out shelter fantasies; the furnace room with its racks of outmoded clothes.</div></div>
+    <div id="c18s7" class="a-section"><div class="a-section-head" onclick="toggleA('c18s7')"><span class="a-num">7</span><span class="a-label">What the Passage Presents</span><span class="a-chev">▶</span></div><div class="a-body">The passage presents <b>description combined with lyrical essay and character-drawing</b>. The pysanka is described with precise visual detail. The basement is described as a dreamscape — domestic and threatening at once. Through the accumulation of objects, the narrator's mother's character (hoarder of possessions as protection against nothingness) is drawn indirectly.</div></div>
+    <div id="c18s9" class="a-section"><div class="a-section-head" onclick="toggleA('c18s9')"><span class="a-num">9</span><span class="a-label">Climax</span><span class="a-chev">▶</span></div><div class="a-body">The climax is the narrator's realization about the pysanka: the brilliant, sunny imagery (house, tree, bird) exists against a background of near-black earth — "the colour of the earth from which the root cellar's dug." The dark is not the absence of the image; it is its foundation. This is the philosophical and emotional turning point of the passage.</div></div>
+    <div id="c18s10" class="a-section"><div class="a-section-head" onclick="toggleA('c18s10')"><span class="a-num">10</span><span class="a-label">Key of the Story</span><span class="a-chev">▶</span></div><div class="a-body">The passage is written in a <b>lyrical and meditative key</b>. The prose is slow, introspective, and image-rich. The broken refrigerator that buzzes when touched, the phantom-clothes in the furnace room — these domestic details are rendered with both tenderness and unease, creating a quietly uncanny tone.</div></div>
+    <div id="c18s12" class="a-section"><div class="a-section-head" onclick="toggleA('c18s12')"><span class="a-num">12</span><span class="a-label">Expressive Means</span><span class="a-chev">▶</span></div><div class="a-body">
+        <div class="quote"><span class="tag">Metaphor</span> "Memory is a house we may visit again and again, as long as mind and body last. We move from room to room, along corridors and stairwells, our eyes shut, seeing with our hands." — the central extended metaphor of the passage.</div>
+        <div class="quote"><span class="tag">Metaphor</span> "possessions make a bunker round you, something better than a fall-out shelter, keeping nothingness away" — objects as existential defence.</div>
+        <div class="quote"><span class="tag">Epithet</span> "headless, footless phantoms" (the clothes in the furnace room) — charged, unsettling description.</div>
+        <div class="quote"><span class="tag">Parallel Construction</span> "terror and treasure are heaped in equal measure" — alliteration and parallelism create a compact, memorable antithesis.</div>
+    </div></div>
+    <div id="c18s13" class="a-section"><div class="a-section-head" onclick="toggleA('c18s13')"><span class="a-num">13</span><span class="a-label">Semantic Fields</span><span class="a-chev">▶</span></div><div class="a-body">
+        <div class="sf-grid"><span class="sf-chip">🏠 Underground / Descent</span><span class="sf-chip">🥚 Objects / Memory</span><span class="sf-chip">☢️ Fear / Shelter</span></div>
+        <b>Underground/descent</b>: basement, storeroom, root cellar, lyokh, fourteen steps, underground, below.<br>
+        <b>Objects/memory</b>: pysanka, jars, bottles, refrigerator, encyclopedia, games, clothes, shelves, cupboard.<br>
+        <b>Fear/shelter</b>: fall-out shelter, Cuban missile crisis, buzz, wrong wiring, nothingness, bunker, keeping away.
+    </div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ CARD 20 -->
+<div class="tab-pane" id="tab-card20">
+  <div class="card-meta">
+    <div class="card-meta-title">Card 20 — Returning to Staromischyna</div>
+    <div class="card-meta-author">from <span>Honey and Ashes: A Story of Family</span> (1998) · Janice Kulyk Keefer</div>
+  </div>
+  <div class="analysis-body">
+    <button class="expand-all-btn" onclick="expandAll('tab-card20')">Expand All ▾</button>
+    <div id="c20s4" class="a-section"><div class="a-section-head" onclick="toggleA('c20s4')"><span class="a-num">4</span><span class="a-label">Theme</span><span class="a-chev">▶</span></div><div class="a-body">The theme is the description of a return journey to the family's Ukrainian homeland — and the complex identity crisis it precipitates. The text shows us how the narrator, a Canadian woman of Ukrainian descent, navigates multiple layers of belonging: her marriage to an English-Canadian man, her sons who feel "just Canadian," and her own fractured, multilingual self.</div></div>
+    <div id="c20s5" class="a-section"><div class="a-section-head" onclick="toggleA('c20s5')"><span class="a-num">5</span><span class="a-label">Message</span><span class="a-chev">▶</span></div><div class="a-body">The message is that diaspora identity is inherently split — one cannot fully belong anywhere when shaped by multiple histories and languages. The text teaches that the Old Place is not simply a geographical origin but a psychological condition: a place of otherness for the very people who came from it.</div></div>
+    <div id="c20s6" class="a-section"><div class="a-section-head" onclick="toggleA('c20s6')"><span class="a-num">6</span><span class="a-label">Brief Summary</span><span class="a-chev">▶</span></div><div class="a-body">The narrator and her husband Michael are driving through Poland during major flooding (1997). They watch news of storms and of the Hong Kong handover from their hotel room. She reflects on Michael's position — an "Anglik" to her family, yet deeply kind. She meditates on her own linguistic inadequacy: imperfect German, "kitchen-table Ukrainian," phrase-book Polish. She dreams in half a dozen languages, fluent only in sleep.</div></div>
+    <div id="c20s7" class="a-section"><div class="a-section-head" onclick="toggleA('c20s7')"><span class="a-num">7</span><span class="a-label">What the Passage Presents</span><span class="a-chev">▶</span></div><div class="a-body">The passage presents <b>an amalgamation of narration, character-drawing, and lyrical essay</b>. Current events (flooding, Hong Kong handover) frame personal meditation. Michael is drawn with tenderness ("a continent beside me"). The narrator's linguistic identity crisis is rendered through a striking series of self-deprecating metaphors.</div></div>
+    <div id="c20s9" class="a-section"><div class="a-section-head" onclick="toggleA('c20s9')"><span class="a-num">9</span><span class="a-label">Climax</span><span class="a-chev">▶</span></div><div class="a-body">The climax is the narrator's reflection on her fractured linguistic identity: "My very English has become a coat whose seams are slit by all these languages I haven't mastered and never will." This image — language as a coat coming apart at the seams — is the passage's most compressed and powerful statement of diaspora identity.</div></div>
+    <div id="c20s10" class="a-section"><div class="a-section-head" onclick="toggleA('c20s10')"><span class="a-num">10</span><span class="a-label">Key of the Story</span><span class="a-chev">▶</span></div><div class="a-body">The passage is written in a <b>lyrical, meditative, and gently ironic key</b>. The juxtaposition of the Hong Kong handover (televised historical event) with the narrator's personal identity crisis creates a quiet irony: the world is changing languages and owners while she wrestles with her own borrowed tongues. The final image — "fluent only in sleep, when my lips are still and my ears empty" — is simultaneously beautiful and melancholy.</div></div>
+    <div id="c20s11" class="a-section"><div class="a-section-head" onclick="toggleA('c20s11')"><span class="a-num">11</span><span class="a-label">Method of Portraying Characters</span><span class="a-chev">▶</span></div><div class="a-body">Michael is portrayed <b>indirectly</b> — entirely through the narrator's tender observations. "He lies like a continent beside me" and the detail of "all six feet six inches of him crammed into the tiny Opel" reveal a man of physical presence and patient devotion without a word of direct description. The narrator portrays herself through self-deprecation and honest uncertainty.</div></div>
+    <div id="c20s12" class="a-section"><div class="a-section-head" onclick="toggleA('c20s12')"><span class="a-num">12</span><span class="a-label">Expressive Means</span><span class="a-chev">▶</span></div><div class="a-body">
+        <div class="quote"><span class="tag">Metaphor</span> "Michael lies like a continent beside me" — his physical and emotional solidity made geographical, immovable, reassuring.</div>
+        <div class="quote"><span class="tag">Metaphor</span> "My very English has become a coat whose seams are slit by all these languages I haven't mastered" — language as clothing that can come apart.</div>
+        <div class="quote"><span class="tag">Epithet</span> "kitchen-table Ukrainian", "idiot's German", "phrase book Polish" — self-deprecating epithets that convey linguistic shame and cultural in-betweenness.</div>
+        <div class="quote"><span class="tag">Irony</span> The Canadian sitcom Mountie "being drowned out by Polish dubbing — one male voice reading all the parts as if they were the latest figures for steel production" — a darkly funny image of cultural flattening.</div>
+    </div></div>
+    <div id="c20s13" class="a-section"><div class="a-section-head" onclick="toggleA('c20s13')"><span class="a-num">13</span><span class="a-label">Semantic Fields</span><span class="a-chev">▶</span></div><div class="a-body">
+        <div class="sf-grid"><span class="sf-chip">🗣 Language / Identity</span><span class="sf-chip">🌊 Flood / Displacement</span><span class="sf-chip">🏡 Home / Belonging</span></div>
+        <b>Language/identity</b>: German, Ukrainian, Polish, English, tongues, fluent, cringe, translation, dubbing, speaking, dreaming.<br>
+        <b>Home/belonging</b>: Old Place, Staromischyna, honeymoon, Sussex, split, doubled, Canadian, burden, opaque.<br>
+        <b>Flood/displacement</b>: ocean, uprooted, flooded, floating, storms, road became water, driven, crammed.
+    </div></div>
+  </div>
+</div>
+
+</div><!-- /tab-content-wrap -->
+
+<footer>🐾 text analysis · Honey and Ashes · Janice Kulyk Keefer · good luck! 🌸</footer>
+
+<script>
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function toggleSchema(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('open');
+}
+
+function toggleA(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('open');
+}
+
+function expandAll(tabId) {
+  const pane = document.getElementById(tabId);
+  const sections = pane.querySelectorAll('.a-section');
+  const allOpen = [...sections].every(s => s.classList.contains('open'));
+  sections.forEach(s => {
+    if (allOpen) s.classList.remove('open');
+    else s.classList.add('open');
+  });
+  const btn = pane.querySelector('.expand-all-btn');
+  btn.textContent = allOpen ? 'Expand All ▾' : 'Collapse All ▴';
+}
+
+// open schema point 4 by default as example
+document.getElementById('sp4').classList.add('open');
+</script>
+</body>
+</html>
